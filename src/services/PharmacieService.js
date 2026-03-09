@@ -1,9 +1,21 @@
-const API_URL = 'https://apipharmacie.pecatte.fr/api/1/medicaments';
+import { ref, computed } from 'vue'; 
+
+const API_URL = 'https://apipharmacie.pecatte.fr/api/3/medicaments';
 
 export async function obtenirInventaire() {
-  const reponse = await fetch(API_URL);
-  if (!reponse.ok) throw new Error('Les archives demeurent inaccessibles.');
-  return await reponse.json();
+  try {
+    console.log('Appel API à :', API_URL);
+    const reponse = await fetch(API_URL);
+    console.log('Réponse status :', reponse.status);
+    const donnees = await reponse.json();
+    console.log('Données reçues :', donnees);
+    
+    if (!reponse.ok) throw new Error('Les archives demeurent inaccessibles.');
+    return Array.isArray(donnees) ? donnees : [];
+  } catch (erreur) {
+    console.error('Erreur dans obtenirInventaire :', erreur);
+    throw erreur;
+  }
 }
 
 export async function ajouterFormule(medicament) {
@@ -17,10 +29,11 @@ export async function ajouterFormule(medicament) {
 }
 
 export async function modifierFormule(id, medicament) {
-  const reponse = await fetch(`${API_URL}/${id}`, {
+  const medicamentAvecId = { ...medicament, id };
+  const reponse = await fetch(API_URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(medicament),
+    body: JSON.stringify(medicamentAvecId),
   });
   if (!reponse.ok) throw new Error("L'altération de la formule a échoué.");
   return await reponse.json();
