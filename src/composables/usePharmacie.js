@@ -8,6 +8,7 @@ export function usePharmacie() {
   const modeEdition = ref(false);
   const medicamentCourant = ref({ id: null, denomination: '', formePharmaceutique: '', quantite: 0, photo: '' });
 
+  // filtre les medicaments 
   const medicamentsFiltres = computed(() => {
     if (!critereRecherche.value) return medicaments.value;
     const recherche = critereRecherche.value.toLowerCase();
@@ -45,12 +46,11 @@ export function usePharmacie() {
     }
   }
 
+  // ajoute ou enleve quantite selon changement
   async function ajusterQuantite(medicament, changement) {
-    // Si la quantité est de 2, et qu'on retire 1, la nouvelle quantité est 1.
     const nouvelleQuantite = (medicament.quantite || medicament.qte || 0) + changement;
     if (nouvelleQuantite < 0) return;
 
-    // Nous unifions la nomenclature pour éviter les conflits (qte vs quantite)
     const medicamentAjourne = { ...medicament, quantite: nouvelleQuantite, qte: nouvelleQuantite };
     try {
       await modifierFormule(medicament.id, medicamentAjourne);
@@ -76,7 +76,6 @@ export function usePharmacie() {
     dialogueActif.value = false;
   }
 
-  // Nous exposons ces éléments pour qu'ils soient utilisables par les composants
   return {
     medicaments, critereRecherche, dialogueActif, modeEdition, medicamentCourant, medicamentsFiltres,
     rafraichirInventaire, validerFormulaire, retirerMedicament, ajusterQuantite,

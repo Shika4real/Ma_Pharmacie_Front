@@ -4,7 +4,7 @@
       <v-col cols="12" md="8">
         <v-text-field 
           v-model="critereRecherche" 
-          label="Rechercher une fiole, un onguent..." 
+          label="Trouver un medicament" 
           variant="outlined" 
           density="comfortable"
           prepend-inner-icon="mdi-magnify"
@@ -13,7 +13,7 @@
       </v-col>
       <v-col cols="12" md="4" class="text-right">
         <v-btn color="teal-darken-3" prepend-icon="mdi-plus" @click="ouvrirFormulaireAjout">
-          Ajouter un remède
+          Ajouter medicament
         </v-btn>
       </v-col>
     </v-row>
@@ -23,7 +23,7 @@
         <v-card color="grey-lighten-4" elevation="3" class="d-flex flex-column h-100">
           
           <v-img 
-            :src="med.photo ? (med.photo.startsWith('data:image') ? med.photo : `https://apipharmacie.pecatte.fr/images/${med.photo}`) : 'https://via.placeholder.com/300'" 
+            :src="med.photo && med.photo.startsWith('data:image') ? med.photo : (med.photo ? `https://apipharmacie.pecatte.fr/images/${med.photo}` : 'https://via.placeholder.com/300')" 
             height="180px" 
             cover
           ></v-img>
@@ -60,20 +60,20 @@
       @sauvegarder="validerFormulaire"
     />
   </v-container>
-  </template>
-  
-  <script setup>
-  import { onMounted } from 'vue';
-  import FormulaireMedicament from '../components/FormulaireMedicament.vue';
-  import { usePharmacie } from '../composables/usePharmacie.js';
-  
-  const {
-  critereRecherche, dialogueActif, modeEdition, medicamentCourant, medicamentsFiltres,
-  rafraichirInventaire, validerFormulaire, retirerMedicament, ajusterQuantite,
-  ouvrirFormulaireAjout, ouvrirFormulaireModification, fermerDialogue
-  } = usePharmacie();
-  
-  onMounted(async () => {
+</template>
+
+<script setup>
+import { onMounted } from 'vue';
+import FormulaireMedicament from '../components/FormulaireMedicament.vue';
+import { usePharmacie } from '../composables/usePharmacie.js';
+
+const {
+critereRecherche, dialogueActif, modeEdition, medicamentCourant, medicamentsFiltres,
+rafraichirInventaire, validerFormulaire, retirerMedicament, ajusterQuantite,
+ouvrirFormulaireAjout, ouvrirFormulaireModification, fermerDialogue
+} = usePharmacie();
+
+onMounted(async () => {
   await rafraichirInventaire();
-  });
-  </script>
+});
+</script>
